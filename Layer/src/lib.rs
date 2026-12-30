@@ -3,6 +3,14 @@
 
 #[path = "../Loader/Device.rs"]
 mod device;
+#[path = "../Spy/DrawArea.rs"]
+mod draw_area;
+#[path = "../Spy/DrawStart.rs"]
+mod draw_start;
+#[path = "../Spy/FrameTeam.rs"]
+mod frame_team;
+#[path = "../Spy/ImageInfo.rs"]
+mod image_info;
 #[path = "../Loader/Instance.rs"]
 mod instance;
 #[path = "../Loader/LinkTypes.rs"]
@@ -13,6 +21,12 @@ mod log;
 mod next_table;
 #[path = "../Loader/ProcAddr.rs"]
 mod proc_addr;
+#[path = "../Scale/ShrinkArea.rs"]
+mod shrink_area;
+#[path = "../Spy/SwapchainSize.rs"]
+mod swapchain_size;
+#[path = "../Spy/ViewInfo.rs"]
+mod view_info;
 
 use ash::vk;
 use link_types::NegotiateLayerInterface;

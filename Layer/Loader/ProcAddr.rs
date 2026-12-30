@@ -2,8 +2,14 @@
 // with ours, or asks the next one in the chain.
 
 use crate::device::{create_device, destroy_device};
+use crate::draw_area;
+use crate::draw_start;
+use crate::frame_team::create_framebuffer;
+use crate::image_info::create_image;
 use crate::instance::{create_instance, destroy_instance};
 use crate::next_table::{DEVICES, INSTANCES, dispatch_key};
+use crate::swapchain_size::create_swapchain;
+use crate::view_info::create_image_view;
 use ash::vk;
 use std::ffi::{CStr, c_char};
 use std::mem::transmute;
@@ -54,6 +60,22 @@ pub unsafe extern "system" fn get_device_proc_addr(
         }
         let key = dispatch_key(device);
         let entry = DEVICES.lock().ok().and_then(|table| table.get(&key).copied());
-        entry.and_then(|next| next(device, name))
+        let found = entry.and_then(|next| next(device, name));
+        let spy: Option<*const ()> = match CStr::from_ptr(name).to_bytes() {
+            b"vkCreateSwapchainKHR" => Some(create_swapchain as *const ()),
+            b"vkCreateImage" => Some(create_image as *const ()),
+            b"vkCreateImageView" => Some(create_image_view as *const ()),
+            b"vkCreateFramebuffer" => Some(create_framebuffer as *const ()),
+            _ => None,
+        };
+        match spy {
+            Some(function) if found.is_some() => {
+                transmute::<*const (), vk::PFN_vkVoidFunction>(function)
+            }
+            _ => {
+                let bytes = CStr::from_ptr(name).to_bytes();
+                draw_start::hook(device, bytes, draw_area::hook(device, bytes, found))
+            }
+        }
     }
 }
