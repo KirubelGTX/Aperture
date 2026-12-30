@@ -1,0 +1,11 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_APERTURE",
+    "type": "GLOBAL",
+    "library_path": "..\\target\\debug\\aperture_layer.dll",
+    "api_version": "1.4.0",
+    "implementation_version": "1",
+    "description": "ID card of the Aperture layer. Points the Vulkan loader to the debug DLL."
+  }
+}

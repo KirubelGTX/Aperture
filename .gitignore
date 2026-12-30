@@ -1,0 +1,4 @@
+# .gitignore - keeps logs and build output
+# out of the GitHub repo.
+Logs/
+Layer/target/

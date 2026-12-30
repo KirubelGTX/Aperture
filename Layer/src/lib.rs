@@ -1,0 +1,37 @@
+// lib.rs - front door of the Aperture Vulkan layer:
+// agrees on the interface version and hands over our functions.
+
+#[path = "../Loader/Device.rs"]
+mod device;
+#[path = "../Loader/Instance.rs"]
+mod instance;
+#[path = "../Loader/LinkTypes.rs"]
+mod link_types;
+#[path = "../Logging/Log.rs"]
+mod log;
+#[path = "../Loader/NextTable.rs"]
+mod next_table;
+#[path = "../Loader/ProcAddr.rs"]
+mod proc_addr;
+
+use ash::vk;
+use link_types::NegotiateLayerInterface;
+use proc_addr::{get_device_proc_addr, get_instance_proc_addr};
+
+// vkNegotiateLoaderLayerInterfaceVersion: agrees on version 2; hands over get_*_proc_addr.
+#[unsafe(no_mangle)]
+#[allow(non_snake_case, clippy::missing_safety_doc)]
+pub unsafe extern "system" fn vkNegotiateLoaderLayerInterfaceVersion(
+    version_info: *mut NegotiateLayerInterface,
+) -> vk::Result {
+    match unsafe { version_info.as_mut() } {
+        Some(info) if info.interface_version >= 2 => {
+            info.interface_version = 2;
+            info.get_instance_proc_addr = Some(get_instance_proc_addr);
+            info.get_device_proc_addr = Some(get_device_proc_addr);
+            info.get_physical_device_proc_addr = None;
+            vk::Result::SUCCESS
+        }
+        _ => vk::Result::ERROR_INITIALIZATION_FAILED,
+    }
+}
