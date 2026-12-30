@@ -26,6 +26,7 @@ It does not change resolution yet.
 
 ## Files
 - `README.md` - project overview and progress.
+- `LICENSE` - Apache 2.0 license.
 - `Layer\Cargo.toml` - layer settings, `ash` library, build modes.
 - `Layer\src\lib.rs` - front door the Vulkan loader calls.
 - `Layer\Loader\LinkTypes.rs` - loader structs `ash` does not have.
