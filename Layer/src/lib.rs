@@ -1,12 +1,20 @@
 // lib.rs - front door of the Aperture Vulkan layer:
 // agrees on the interface version and hands over our functions.
 
+#[path = "../Upscale/AllowCopy.rs"]
+mod allow_copy;
+#[path = "../Scale/ApplyShrink.rs"]
+mod apply_shrink;
 #[path = "../Loader/Device.rs"]
 mod device;
 #[path = "../Spy/DrawArea.rs"]
 mod draw_area;
+#[path = "../Spy/DrawCount.rs"]
+mod draw_count;
 #[path = "../Spy/DrawStart.rs"]
 mod draw_start;
+#[path = "../Spy/FrameOrder.rs"]
+mod frame_order;
 #[path = "../Spy/FrameTeam.rs"]
 mod frame_team;
 #[path = "../Spy/ImageInfo.rs"]
@@ -21,8 +29,16 @@ mod log;
 mod next_table;
 #[path = "../Loader/ProcAddr.rs"]
 mod proc_addr;
+#[path = "../Spy/SceneColor.rs"]
+mod scene_color;
+#[path = "../Spy/ScenePass.rs"]
+mod scene_pass;
 #[path = "../Scale/ShrinkArea.rs"]
 mod shrink_area;
+#[path = "../Upscale/SpareImage.rs"]
+mod spare_image;
+#[path = "../Upscale/StretchScene.rs"]
+mod stretch_scene;
 #[path = "../Spy/SwapchainSize.rs"]
 mod swapchain_size;
 #[path = "../Spy/ViewInfo.rs"]

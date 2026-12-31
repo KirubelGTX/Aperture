@@ -3,6 +3,7 @@
 
 use crate::link_types::{DEVICE_CHAIN_TYPE, DeviceLink, find_link_info};
 use crate::next_table::{DEVICES, INSTANCES, dispatch_key};
+use crate::spare_image::destroy_spares;
 use ash::vk;
 use std::mem::transmute;
 
@@ -37,7 +38,7 @@ pub unsafe extern "system" fn create_device(
     }
 }
 
-// destroy_device: forgets the device; calls dispatch_key, next vkDestroyDevice.
+// destroy_device: frees spares, forgets the device; calls destroy_spares, dispatch_key, next vkDestroyDevice.
 pub unsafe extern "system" fn destroy_device(
     device: vk::Device,
     allocator: *const vk::AllocationCallbacks<'_>,
@@ -46,6 +47,7 @@ pub unsafe extern "system" fn destroy_device(
         return;
     }
     unsafe {
+        destroy_spares(device);
         let key = dispatch_key(device);
         let entry = DEVICES.lock().ok().and_then(|mut table| table.remove(&key));
         if let Some(get_proc_addr) = entry

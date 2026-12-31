@@ -1,10 +1,10 @@
 // ShrinkArea.rs - makes a full-window drawing area
-// smaller (fixed 75% test) and leaves others alone.
+// smaller (fixed 2/3 test) and leaves others alone.
 
 use crate::swapchain_size::window_size;
 use ash::vk;
 
-const SCALE: f32 = 0.75;
+const SCALE: f32 = 2.0 / 3.0;
 
 // shrink: scales a viewport that matches the window size; calls window_size.
 pub fn shrink(area: vk::Viewport) -> vk::Viewport {

@@ -1,13 +1,19 @@
 // ProcAddr.rs - answers "where is this function?"
 // with ours, or asks the next one in the chain.
 
+use crate::apply_shrink;
 use crate::device::{create_device, destroy_device};
 use crate::draw_area;
+use crate::draw_count;
 use crate::draw_start;
+use crate::frame_order;
 use crate::frame_team::create_framebuffer;
 use crate::image_info::create_image;
 use crate::instance::{create_instance, destroy_instance};
 use crate::next_table::{DEVICES, INSTANCES, dispatch_key};
+use crate::scene_color;
+use crate::scene_pass;
+use crate::stretch_scene;
 use crate::swapchain_size::create_swapchain;
 use crate::view_info::create_image_view;
 use ash::vk;
@@ -74,7 +80,13 @@ pub unsafe extern "system" fn get_device_proc_addr(
             }
             _ => {
                 let bytes = CStr::from_ptr(name).to_bytes();
-                draw_start::hook(device, bytes, draw_area::hook(device, bytes, found))
+                let shrunk = apply_shrink::hook(device, bytes, found);
+                let drawn = draw_start::hook(device, bytes, draw_area::hook(device, bytes, shrunk));
+                let watched = scene_pass::hook(device, bytes, drawn);
+                let counted = draw_count::hook(device, bytes, watched);
+                let colored = scene_color::hook(device, bytes, counted);
+                let ordered = frame_order::hook(device, bytes, colored);
+                stretch_scene::hook(device, bytes, ordered)
             }
         }
     }

@@ -2,6 +2,7 @@
 // remembers which format each view shows.
 
 use crate::next_table::{DEVICES, dispatch_key};
+use crate::scene_color::remember_view;
 use ash::vk::{self, Handle};
 use std::collections::BTreeMap;
 use std::mem::transmute;
@@ -14,7 +15,7 @@ pub fn format_of(view: vk::ImageView) -> Option<vk::Format> {
     FORMATS.lock().ok().and_then(|table| table.get(&view.as_raw()).copied())
 }
 
-// create_image_view: passes creation on, saves format; calls dispatch_key, next vkCreateImageView.
+// create_image_view: passes creation on, saves format; calls dispatch_key, next vkCreateImageView, remember_view.
 pub unsafe extern "system" fn create_image_view(
     device: vk::Device,
     create_info: *const vk::ImageViewCreateInfo<'_>,
@@ -29,8 +30,11 @@ pub unsafe extern "system" fn create_image_view(
         };
         let next: vk::PFN_vkCreateImageView = transmute(raw);
         let result = next(device, create_info, allocator, view);
-        if result == vk::Result::SUCCESS && let Ok(mut table) = FORMATS.lock() {
-            table.insert((*view).as_raw(), (*create_info).format);
+        if result == vk::Result::SUCCESS {
+            remember_view(*view, (*create_info).image);
+            if let Ok(mut table) = FORMATS.lock() {
+                table.insert((*view).as_raw(), (*create_info).format);
+            }
         }
         result
     }

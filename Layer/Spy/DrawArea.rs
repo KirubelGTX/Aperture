@@ -1,9 +1,8 @@
-// DrawArea.rs - watches viewport changes, logs each
-// new size once, and passes on the shrunk areas.
+// DrawArea.rs - spies on viewport changes and
+// logs each new size only once.
 
 use crate::log::write_line;
 use crate::next_table::dispatch_key;
-use crate::shrink_area::shrink;
 use ash::vk;
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::transmute;
@@ -28,7 +27,7 @@ pub unsafe fn hook(device: vk::Device, name: &[u8], found: vk::PFN_vkVoidFunctio
     }
 }
 
-// set_viewport: logs, shrinks, passes on; calls log_new, shrink, dispatch_key, next vkCmdSetViewport.
+// set_viewport: logs, passes on; calls log_new, dispatch_key, next vkCmdSetViewport.
 unsafe extern "system" fn set_viewport(
     buffer: vk::CommandBuffer,
     first: u32,
@@ -36,17 +35,14 @@ unsafe extern "system" fn set_viewport(
     viewports: *const vk::Viewport,
 ) {
     unsafe {
-        let mut areas = Vec::new();
         if count > 0 {
-            let asked = from_raw_parts(viewports, count as usize);
-            log_new(asked);
-            areas = asked.iter().map(|area| shrink(*area)).collect();
+            log_new(from_raw_parts(viewports, count as usize));
         }
         let key = dispatch_key(buffer);
         let raw = NEXT.lock().ok().and_then(|table| table.get(&key).copied());
         if let Some(raw) = raw {
             let next: vk::PFN_vkCmdSetViewport = transmute(raw);
-            next(buffer, first, count, areas.as_ptr());
+            next(buffer, first, count, viewports);
         }
     }
 }
