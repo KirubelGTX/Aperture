@@ -1,40 +1,73 @@
-<!-- MainWindow.xaml - main window: Add game button and game list with Play, Settings and Erase. -->
+<!-- MainWindow.xaml - main window: header with Add game,
+     and one card per game with Play, Settings and Erase. -->
 <Window
     x:Class="Aperture.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Aperture"
     Title="Aperture">
-    <Grid Padding="16" RowSpacing="12">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid Padding="32,24" RowSpacing="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Button Content="Add game" Click="AddClicked" />
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Aperture" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                <TextBlock Text="Your games" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Click="AddClicked">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
+                    <TextBlock Text="Add game" />
+                </StackPanel>
+            </Button>
+        </Grid>
         <ListView x:Name="GamesList" Grid.Row="1" SelectionMode="None">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,4" />
                 </Style>
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:Game">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{x:Bind GamePath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <Button Grid.Column="1" Content="Play" Tag="{x:Bind}" Click="PlayClicked" />
-                        <Button Grid.Column="2" Tag="{x:Bind}" Click="SettingsClicked">
-                            <FontIcon Glyph="&#xE713;" FontSize="16" />
-                        </Button>
-                        <Button Grid.Column="3" Tag="{x:Bind}" Click="EraseClicked">
-                            <FontIcon Glyph="&#xE74D;" FontSize="16" />
-                        </Button>
-                    </Grid>
+                    <Border Padding="16,12" CornerRadius="8" BorderThickness="1"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="44" Height="44" CornerRadius="8" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                <FontIcon Glyph="&#xE7FC;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind GamePath}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Play" MinWidth="88" Style="{StaticResource AccentButtonStyle}" Tag="{x:Bind}" Click="PlayClicked" />
+                            <Button Grid.Column="3" ToolTipService.ToolTip="Settings" Tag="{x:Bind}" Click="SettingsClicked">
+                                <FontIcon Glyph="&#xE713;" FontSize="16" />
+                            </Button>
+                            <Button Grid.Column="4" ToolTipService.ToolTip="Remove" Tag="{x:Bind}" Click="EraseClicked">
+                                <FontIcon Glyph="&#xE74D;" FontSize="16" />
+                            </Button>
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>

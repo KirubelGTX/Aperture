@@ -7,14 +7,6 @@ mod allow_copy;
 mod apply_shrink;
 #[path = "../Loader/Device.rs"]
 mod device;
-#[path = "../Spy/DrawArea.rs"]
-mod draw_area;
-#[path = "../Spy/DrawCount.rs"]
-mod draw_count;
-#[path = "../Spy/DrawStart.rs"]
-mod draw_start;
-#[path = "../Spy/FrameOrder.rs"]
-mod frame_order;
 #[path = "../Spy/FrameTeam.rs"]
 mod frame_team;
 #[path = "../Auto/HoldFps.rs"]

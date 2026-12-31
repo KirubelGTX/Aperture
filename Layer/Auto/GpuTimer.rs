@@ -304,7 +304,7 @@ pub fn take_gpu_fps() -> Option<f32> {
     let milliseconds = timer.fresh_ticks as f64 * f64::from(period) / 1e6 / f64::from(timer.fresh_counted);
     timer.fresh_ticks = 0;
     timer.fresh_counted = 0;
-    (milliseconds > 0.0).then(|| (1e3 / milliseconds) as f32)
+    (milliseconds > 0.0).then_some((1e3 / milliseconds) as f32)
 }
 
 // busy_time: adds the stamped spans without counting overlaps twice; calls sort_unstable.

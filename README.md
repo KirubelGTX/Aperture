@@ -43,6 +43,8 @@ It currently works with GravityMark only.
 
 ## Files
 - `README.md` - project overview and progress.
+- `Debug.bat` - debug build of the layer and the window app.
+- `Release.bat` - checked release build of the layer and the window app.
 - `LICENSE` - Apache 2.0 license.
 - `Layer\Cargo.toml` - layer settings, `ash` library, build modes.
 - `Layer\src\lib.rs` - front door the Vulkan loader calls.
@@ -61,18 +63,15 @@ It currently works with GravityMark only.
 - `Layer\Upscale\AllowCopy.rs` - adds copy permission to scene color images.
 - `Layer\Upscale\SpareImage.rs` - makes and frees the spare images.
 - `Layer\Upscale\StretchScene.rs` - stretches the scene after its last pass.
-- `Layer\Spy\DrawArea.rs` - logs viewport sizes.
-- `Layer\Spy\DrawCount.rs` - logs how much each render pass draws.
-- `Layer\Spy\DrawStart.rs` - logs which render pass call the game uses.
-- `Layer\Spy\FrameOrder.rs` - logs the step order of two frames.
-- `Layer\Spy\FrameTeam.rs` - logs framebuffers and shares them with other files.
-- `Layer\Spy\ImageInfo.rs` - logs and remembers images.
-- `Layer\Spy\SceneColor.rs` - logs and finds the scene color image.
+- `Layer\Spy\FrameTeam.rs` - shares framebuffers with the scene trackers.
+- `Layer\Spy\ImageInfo.rs` - adds copy rights and remembers images.
+- `Layer\Spy\SceneColor.rs` - remembers images and views, finds the scene color.
 - `Layer\Spy\ScenePass.rs` - tracks when drawing is inside a scene pass.
 - `Layer\Spy\SwapchainSize.rs` - remembers the window size.
 - `Layer\Spy\ViewInfo.rs` - remembers each image view.
 - `Layer\Logging\Log.rs` - writes messages to the log file.
-- `Layer\Manifest\Aperture.json` - layer ID card, points to the debug DLL.
+- `Layer\Manifest\Debug\Aperture.json` - layer ID card for the debug DLL.
+- `Layer\Manifest\Release\Aperture.json` - layer ID card for the release DLL.
 - `Layer\Build\Debug.bat` - fast build without debug info.
 - `Layer\Build\Release.bat` - Clippy check, then optimized build.
 - `UI\Aperture.csproj` - build settings of the window app.
@@ -83,12 +82,13 @@ It currently works with GravityMark only.
 - `UI\Window\MainWindow.xaml.cs` - main window code.
 - `UI\Window\SettingsDialog.xaml` - per-game settings popup layout.
 - `UI\Window\SettingsDialog.xaml.cs` - fills the popup and reads the choices back.
-- `UI\Setup\RegisterLayer.cs` - registers the layer with Vulkan on app start.
+- `UI\Setup\RegisterLayer.cs` - registers the debug or release layer on app start.
 - `UI\Games\AddGame.cs` - picks a game `.exe` or `.bat`.
 - `UI\Games\PlayGame.cs` - starts a game with Aperture on.
 - `UI\Games\GameStore.cs` - saves and loads the game list.
 - `UI\Games\Game.cs` - one game and its settings.
-- `UI\Build\Debug.bat` - builds the window app.
+- `UI\Build\Debug.bat` - debug build of the window app.
+- `UI\Build\Release.bat` - strict release build of the window app.
 
 ## Observed problems
 - Without `APERTURE_MIN_HEIGHT`, the scale can fall to 1% and turn blocky.
@@ -117,7 +117,7 @@ It currently works with GravityMark only.
 Run the benchmark with Aperture (normal PowerShell):
 
 ```powershell
-$env:VK_ADD_LAYER_PATH="D:\Projects\Aperture\Layer\Manifest"
+$env:VK_ADD_LAYER_PATH="D:\Projects\Aperture\Layer\Manifest\Debug"
 $env:VK_INSTANCE_LAYERS="VK_LAYER_APERTURE"
 $env:APERTURE_MODE="stretch"; $env:APERTURE_FPS="62"
 $env:APERTURE_WAIT="on"   # or "off"
@@ -142,14 +142,14 @@ Set-Location "C:\Program Files\GravityMark"
 - App window (runs as admin) that adds games and remembers them
 - Play button on each game that starts it with Aperture (tested with a GravityMark `.bat`)
 - Erase icon on each game that asks first, then removes it from the list
+- Per-game options (mode, FPS goal, wait, glide, height limit), editable any time
+- Removed spy logging that is no longer needed
+- Light Windows 11 style UI with game cards
+- Debug and release build scripts; each app build uses its matching layer
 
 ## Left
 - Improve FPS locking in slow scenes
-- Add a lowest FPS limit
-- Remove spy logging that is no longer needed
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- Next 2: per-game options (mode, FPS goal, wait, glide, height limit), editable any time
-- Next 3: after everything works, a beautiful, modern UI
 - Final: make the setup file

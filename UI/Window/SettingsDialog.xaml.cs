@@ -1,5 +1,6 @@
 // SettingsDialog.xaml.cs - fills the settings popup
 // from a game and writes the choices back.
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Microsoft.UI.Xaml.Controls;
@@ -18,7 +19,7 @@ public sealed partial class SettingsDialog : ContentDialog
         WaitSwitch.IsOn = game.Wait;
         GlideSwitch.IsOn = game.Glide;
         HeightBox.SelectedItem = HeightBox.Items.Cast<ComboBoxItem>()
-            .FirstOrDefault(item => (string)item.Tag == game.MinHeight.ToString());
+            .FirstOrDefault(item => (string)item.Tag == game.MinHeight.ToString(CultureInfo.InvariantCulture));
     }
 
     // CopyTo: writes the popup's choices into the game; calls IsNaN and int.Parse.
@@ -28,6 +29,6 @@ public sealed partial class SettingsDialog : ContentDialog
         if (!double.IsNaN(FpsBox.Value)) game.Fps = FpsBox.Value;
         game.Wait = WaitSwitch.IsOn;
         game.Glide = GlideSwitch.IsOn;
-        if (HeightBox.SelectedItem is ComboBoxItem { Tag: string height }) game.MinHeight = int.Parse(height);
+        if (HeightBox.SelectedItem is ComboBoxItem { Tag: string height }) game.MinHeight = int.Parse(height, CultureInfo.InvariantCulture);
     }
 }

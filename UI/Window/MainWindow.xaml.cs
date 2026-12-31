@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -13,10 +14,11 @@ public sealed partial class MainWindow : Window
 {
     private readonly ObservableCollection<Game> games = new(GameStore.Load());
 
-    // MainWindow: builds the window; calls InitializeComponent and fills the list.
+    // MainWindow: builds the light window and fills the list; calls InitializeComponent.
     public MainWindow()
     {
         InitializeComponent();
+        AppWindow.TitleBar.PreferredTheme = TitleBarTheme.Light;
         GamesList.ItemsSource = games;
     }
 
