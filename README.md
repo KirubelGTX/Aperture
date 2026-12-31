@@ -137,7 +137,7 @@ Set-Location "C:\Program Files\GravityMark"
 - Optional lowest-resolution limit
 - App registers the layer with Vulkan on start
 - App window (runs as admin) that adds games and remembers them
-- Play button on each game that starts it with Aperture
+- Play button on each game that starts it with Aperture (tested with a GravityMark `.bat`)
 
 ## Left
 - Improve FPS locking in slow scenes
@@ -146,5 +146,7 @@ Set-Location "C:\Program Files\GravityMark"
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- Test the Play button
-- Per-game settings in the app: mode, FPS goal, wait, glide, height limit
+- Next 1: erase icon to remove a game from the list
+- Next 2: per-game options (mode, FPS goal, wait, glide, height limit), editable any time
+- Next 3: after everything works, a beautiful, modern UI
+- Final: make the setup file
