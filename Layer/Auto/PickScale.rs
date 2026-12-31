@@ -1,5 +1,5 @@
-// PickScale.rs - measures FPS between frames and
-// picks the drawing scale that chases the FPS goal.
+// PickScale.rs - reads GPU time (or FPS) and picks
+// the drawing scale that chases the FPS goal.
 
 use crate::gpu_timer::take_gpu_fps;
 use crate::log::write_line;
@@ -95,7 +95,7 @@ fn start(meter: &mut Meter) {
     write_line(&format!("Auto: mode={mode} goal={} FPS", meter.goal));
 }
 
-// adjust: moves the scale toward the goal; calls next_scale, scale, store, write_line.
+// adjust: moves the scale toward the goal; calls scale, take_gpu_fps, next_scale, store, write_line.
 fn adjust(meter: &mut Meter, passed: Duration) {
     let fps = meter.frames as f32 / passed.as_secs_f32();
     let old = scale();
