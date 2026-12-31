@@ -15,6 +15,19 @@ pub fn waiting() -> bool {
     var("APERTURE_WAIT").is_ok_and(|wait| wait.trim().eq_ignore_ascii_case("on"))
 }
 
+// gliding: true only when APERTURE_GLIDE is "on"; calls var, eq_ignore_ascii_case.
+pub fn gliding() -> bool {
+    var("APERTURE_GLIDE").is_ok_and(|glide| glide.trim().eq_ignore_ascii_case("on"))
+}
+
+// lowest_height: reads APERTURE_MIN_HEIGHT, or gives none (no limit); calls var, parse.
+pub fn lowest_height() -> Option<f32> {
+    var("APERTURE_MIN_HEIGHT")
+        .ok()
+        .and_then(|text| text.trim().parse::<f32>().ok())
+        .filter(|height| *height > 0.0)
+}
+
 // target_fps: reads APERTURE_FPS, or gives 62; calls var, parse.
 pub fn target_fps() -> f32 {
     var("APERTURE_FPS")

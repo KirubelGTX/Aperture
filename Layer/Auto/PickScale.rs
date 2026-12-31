@@ -4,7 +4,8 @@
 use crate::gpu_timer::take_gpu_fps;
 use crate::log::write_line;
 use crate::next_table::dispatch_key;
-use crate::read_settings::{stretching, target_fps};
+use crate::read_settings::{lowest_height, stretching, target_fps};
+use crate::swapchain_size::window_size;
 use ash::vk;
 use std::collections::BTreeMap;
 use std::mem::transmute;
@@ -93,18 +94,27 @@ fn start(meter: &mut Meter) {
     meter.since = Some(Instant::now());
     let mode = if stretching() { "stretch" } else { "native" };
     write_line(&format!("Auto: mode={mode} goal={} FPS", meter.goal));
+    if let Some(height) = lowest_height() {
+        write_line(&format!("Limit: lowest height={height}"));
+    }
 }
 
 // adjust: moves the scale toward the goal; calls scale, take_gpu_fps, next_scale, store, write_line.
 fn adjust(meter: &mut Meter, passed: Duration) {
     let fps = meter.frames as f32 / passed.as_secs_f32();
     let old = scale();
-    let new = next_scale(old, take_gpu_fps().unwrap_or(fps), meter.goal);
+    let new = next_scale(old, take_gpu_fps().unwrap_or(fps), meter.goal).max(lowest_scale());
     SCALE.store(new.to_bits(), Ordering::Relaxed);
     if new != old && meter.logged.is_none_or(|last| last.elapsed() >= LOG_EVERY) {
         meter.logged = Some(Instant::now());
         write_line(&format!("Auto: fps={fps:.0} scale={:.0}%", new * 100.0));
     }
+}
+
+// lowest_scale: the smallest scale the user's height limit allows; calls lowest_height, window_size.
+fn lowest_scale() -> f32 {
+    let (_, height) = window_size();
+    lowest_height().map_or(ZERO_GUARD, |lowest| (lowest / height as f32).clamp(ZERO_GUARD, 1.0))
 }
 
 // next_scale: jumps by how far FPS is from the goal; calls sqrt, clamp.

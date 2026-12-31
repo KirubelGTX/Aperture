@@ -21,6 +21,8 @@ mod frame_team;
 mod hold_fps;
 #[path = "../Spy/ImageInfo.rs"]
 mod image_info;
+#[path = "../Auto/GlideScale.rs"]
+mod glide_scale;
 #[path = "../Auto/GpuTimer.rs"]
 mod gpu_timer;
 #[path = "../Loader/Instance.rs"]

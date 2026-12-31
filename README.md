@@ -26,6 +26,8 @@ It currently works with GravityMark only.
 - `APERTURE_MODE`: `stretch` (default) fills the window; `native` does not stretch.
 - `APERTURE_FPS`: FPS goal, default 62.
 - `APERTURE_WAIT`: `on` delays fast frames to hold the goal; default off.
+- `APERTURE_GLIDE`: `on` slides between sizes (native mode only); default off.
+- `APERTURE_MIN_HEIGHT`: lowest drawing height, for example `540`; default no limit.
 
 ## Benchmarks (1920x1080, 50,000 asteroids, borderless, one run each)
 
@@ -37,6 +39,7 @@ It currently works with GravityMark only.
 | Auto, goal 62 | 10,413 and 10,392 | 62.3 and 62.2 |
 | Auto with GPU time | 10,361 | 62.0 |
 | Auto with GPU time, wait mode | 10,063 | 60.2 |
+| Native mode, wait mode | 10,174 | 60.9 |
 
 ## Files
 - `README.md` - project overview and progress.
@@ -48,11 +51,12 @@ It currently works with GravityMark only.
 - `Layer\Loader\Instance.rs` - passes instance create and destroy, logs load.
 - `Layer\Loader\Device.rs` - passes device create and destroy, frees our objects.
 - `Layer\Loader\ProcAddr.rs` - answers function lookups.
-- `Layer\Auto\ReadSettings.rs` - reads the mode, FPS goal and wait setting.
+- `Layer\Auto\GlideScale.rs` - glide mode: slides the drawing size to each new scale.
+- `Layer\Auto\ReadSettings.rs` - reads the mode, FPS goal, wait, glide and height limit.
 - `Layer\Auto\PickScale.rs` - picks the drawing scale from GPU time, or FPS if there is none.
 - `Layer\Auto\GpuTimer.rs` - measures and logs GPU busy time per frame.
 - `Layer\Auto\HoldFps.rs` - wait mode: holds fast frames to the FPS goal.
-- `Layer\Scale\ShrinkArea.rs` - shrinks a full-window viewport by the current scale.
+- `Layer\Scale\ShrinkArea.rs` - shrinks a full-window viewport; centers it in native mode.
 - `Layer\Scale\ApplyShrink.rs` - applies the shrink inside scene passes.
 - `Layer\Upscale\AllowCopy.rs` - adds copy permission to scene color images.
 - `Layer\Upscale\SpareImage.rs` - makes and frees the spare images.
@@ -73,7 +77,8 @@ It currently works with GravityMark only.
 - `Layer\Build\Release.bat` - Clippy check, then optimized build.
 
 ## Observed problems
-- No minimum size yet: the scale can fall to 1% and the picture turns blocky.
+- Without `APERTURE_MIN_HEIGHT`, the scale can fall to 1% and turn blocky.
+- With a height limit, FPS can drop under the goal in heavy scenes.
 - With wait mode off, FPS can run above the goal at 100% scale.
 - At very low scale the GPU can stay over 16.1 ms, so shrinking does not help there.
 - FPS still drifts when the scene changes quickly.
@@ -98,6 +103,8 @@ $env:VK_ADD_LAYER_PATH="D:\Projects\Aperture\Layer\Manifest"
 $env:VK_INSTANCE_LAYERS="VK_LAYER_APERTURE"
 $env:APERTURE_MODE="stretch"; $env:APERTURE_FPS="62"
 $env:APERTURE_WAIT="on"   # or "off"
+$env:APERTURE_GLIDE="on"  # native mode only
+$env:APERTURE_MIN_HEIGHT="540"
 Set-Location "C:\Program Files\GravityMark"
 .\run_windowed_vk.bat -asteroids 50000 -width 1920 -height 1080 -fulldesktop 1 -vsync 0
 ```
@@ -110,13 +117,15 @@ Set-Location "C:\Program Files\GravityMark"
 - Auto size from an FPS goal, stretch and native modes
 - GPU busy time measurement, used to pick the size
 - Wait mode that holds FPS at the goal
+- Native mode picture pinned to the center
+- Optional glide between sizes (native mode)
+- Optional lowest-resolution limit
 
 ## Left
 - Improve FPS locking in slow scenes
-- Test native mode
-- Add limits (for example, a lowest resolution and a lowest FPS)
+- Add a lowest FPS limit
 - Remove spy logging that is no longer needed
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- C# UI, with a "wait on high FPS" toggle (normal mode or wait mode)
+- C# UI, with toggles for wait, glide and the height limit
