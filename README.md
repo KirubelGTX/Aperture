@@ -14,7 +14,7 @@ It currently works with GravityMark only.
 | Status | Shrink, stretch and FPS-based auto size work in GravityMark |
 | Platform | Windows |
 | Graphics API | Vulkan (DirectX may be ported later) |
-| UI | C# WinUI 3 (.NET SDK 10.0.405, Windows App SDK 2.7.2), empty window |
+| UI | C# WinUI 3 (.NET SDK 10.0.405, Windows App SDK 2.7.2), window with a game list |
 | Background | Rust 1.101.0 (`x86_64-pc-windows-msvc`) |
 | Backup | C++, only if Rust can't call a Windows API |
 | Build tools | Visual Studio Build Tools 2026 |
@@ -81,6 +81,10 @@ It currently works with GravityMark only.
 - `UI\Start\App.xaml.cs` - starts the app.
 - `UI\Window\MainWindow.xaml` - main window layout.
 - `UI\Window\MainWindow.xaml.cs` - main window code.
+- `UI\Setup\RegisterLayer.cs` - registers the layer with Vulkan on app start.
+- `UI\Games\AddGame.cs` - picks a game `.exe` or `.bat`.
+- `UI\Games\PlayGame.cs` - starts a game with Aperture on.
+- `UI\Games\GameStore.cs` - saves and loads the game list.
 - `UI\Build\Debug.bat` - builds the window app.
 
 ## Observed problems
@@ -94,13 +98,14 @@ It currently works with GravityMark only.
 - In the benchmark, GPU busy time almost equals frame time (GPU is the limit).
 - Solved: `Aperture.JSON` was ignored; the name must end in lowercase `.json`.
 - C: drive is almost full; .NET 10 and NuGet packages are on D:.
-- Note: admin terminals ignore the layer environment variables.
+- Note: admin apps ignore layer path variables, so the layer is registered in the registry; `VK_INSTANCE_LAYERS` still works as admin.
 
 ## Working paths
 - Project: `D:\Projects\Aperture`
 - Log: `D:\Projects\Aperture\Logs\Aperture.log`
 - .NET 10: `D:\DotNet`
 - NuGet packages: `D:\NuGet\Packages`
+- Game list: `%AppData%\Aperture\Games.json`
 - Rustup: `D:\Rust\Rustup`
 - Cargo: `D:\Rust\Cargo`
 - Vulkan SDK: `D:\VulkanSDK`
@@ -130,6 +135,9 @@ Set-Location "C:\Program Files\GravityMark"
 - Native mode picture pinned to the center
 - Optional glide between sizes (native mode)
 - Optional lowest-resolution limit
+- App registers the layer with Vulkan on start
+- App window (runs as admin) that adds games and remembers them
+- Play button on each game that starts it with Aperture
 
 ## Left
 - Improve FPS locking in slow scenes
@@ -138,4 +146,5 @@ Set-Location "C:\Program Files\GravityMark"
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- C# UI, with toggles for wait, glide and the height limit
+- Test the Play button
+- Per-game settings in the app: mode, FPS goal, wait, glide, height limit
