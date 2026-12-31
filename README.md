@@ -14,7 +14,7 @@ It currently works with GravityMark only.
 | Status | Shrink, stretch and FPS-based auto size work in GravityMark |
 | Platform | Windows |
 | Graphics API | Vulkan (DirectX may be ported later) |
-| UI | C# (.NET SDK 8.0.428), not started |
+| UI | C# WinUI 3 (.NET SDK 10.0.405, Windows App SDK 2.7.2), empty window |
 | Background | Rust 1.101.0 (`x86_64-pc-windows-msvc`) |
 | Backup | C++, only if Rust can't call a Windows API |
 | Build tools | Visual Studio Build Tools 2026 |
@@ -75,6 +75,13 @@ It currently works with GravityMark only.
 - `Layer\Manifest\Aperture.json` - layer ID card, points to the debug DLL.
 - `Layer\Build\Debug.bat` - fast build without debug info.
 - `Layer\Build\Release.bat` - Clippy check, then optimized build.
+- `UI\Aperture.csproj` - build settings of the window app.
+- `UI\app.manifest` - runs the app as admin.
+- `UI\Start\App.xaml` - app-wide styles.
+- `UI\Start\App.xaml.cs` - starts the app.
+- `UI\Window\MainWindow.xaml` - main window layout.
+- `UI\Window\MainWindow.xaml.cs` - main window code.
+- `UI\Build\Debug.bat` - builds the window app.
 
 ## Observed problems
 - Without `APERTURE_MIN_HEIGHT`, the scale can fall to 1% and turn blocky.
@@ -86,11 +93,14 @@ It currently works with GravityMark only.
 - Scene detection and the stretch point are written for GravityMark only.
 - In the benchmark, GPU busy time almost equals frame time (GPU is the limit).
 - Solved: `Aperture.JSON` was ignored; the name must end in lowercase `.json`.
+- C: drive is almost full; .NET 10 and NuGet packages are on D:.
 - Note: admin terminals ignore the layer environment variables.
 
 ## Working paths
 - Project: `D:\Projects\Aperture`
 - Log: `D:\Projects\Aperture\Logs\Aperture.log`
+- .NET 10: `D:\DotNet`
+- NuGet packages: `D:\NuGet\Packages`
 - Rustup: `D:\Rust\Rustup`
 - Cargo: `D:\Rust\Cargo`
 - Vulkan SDK: `D:\VulkanSDK`

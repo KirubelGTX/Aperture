@@ -1,0 +1,8 @@
+<!-- MainWindow.xaml - layout of the main window (empty for now). -->
+<Window
+    x:Class="Aperture.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Aperture">
+    <Grid />
+</Window>

@@ -2,3 +2,5 @@
 # out of the GitHub repo.
 Logs/
 Layer/target/
+UI/bin/
+UI/obj/
