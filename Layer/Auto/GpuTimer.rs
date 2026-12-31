@@ -39,6 +39,8 @@ struct Timer {
     number: u32,
     busy_ticks: u64,
     counted: u32,
+    fresh_ticks: u64,
+    fresh_counted: u32,
     presents: u32,
     since: Instant,
 }
@@ -102,6 +104,8 @@ unsafe fn make_timer(device: vk::Device, key: usize) {
         number: 0,
         busy_ticks: 0,
         counted: 0,
+        fresh_ticks: 0,
+        fresh_counted: 0,
         presents: 0,
         since: Instant::now(),
     };
@@ -281,12 +285,26 @@ unsafe fn end_frame(queue: vk::Queue) {
         if *entry.key() + READ_DELAY > timer.number {
             break;
         }
-        timer.busy_ticks += busy_time(entry.remove());
+        let busy = busy_time(entry.remove());
+        timer.busy_ticks += busy;
         timer.counted += 1;
+        timer.fresh_ticks += busy;
+        timer.fresh_counted += 1;
     }
     if timer.since.elapsed() >= LOG_EVERY {
         report(key, timer);
     }
+}
+
+// take_gpu_fps: gives the FPS the GPU work alone allows since last asked; calls find, get.
+pub fn take_gpu_fps() -> Option<f32> {
+    let mut timers = TIMERS.lock().ok()?;
+    let (key, timer) = timers.iter_mut().find(|(_, timer)| timer.fresh_counted > 0)?;
+    let period = PERIODS.lock().ok()?.get(key).copied()?;
+    let milliseconds = timer.fresh_ticks as f64 * f64::from(period) / 1e6 / f64::from(timer.fresh_counted);
+    timer.fresh_ticks = 0;
+    timer.fresh_counted = 0;
+    (milliseconds > 0.0).then(|| (1e3 / milliseconds) as f32)
 }
 
 // busy_time: adds the stamped spans without counting overlaps twice; calls sort_unstable.

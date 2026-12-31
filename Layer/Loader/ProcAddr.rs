@@ -8,6 +8,7 @@ use crate::draw_count;
 use crate::draw_start;
 use crate::frame_order;
 use crate::gpu_timer;
+use crate::hold_fps;
 use crate::frame_team::create_framebuffer;
 use crate::image_info::create_image;
 use crate::instance::{create_instance, destroy_instance};
@@ -89,7 +90,8 @@ pub unsafe extern "system" fn get_device_proc_addr(
                 let colored = scene_color::hook(device, bytes, counted);
                 let ordered = frame_order::hook(device, bytes, colored);
                 let stretched = stretch_scene::hook(device, bytes, ordered);
-                let picked = pick_scale::hook(device, bytes, stretched);
+                let held = hold_fps::hook(device, bytes, stretched);
+                let picked = pick_scale::hook(device, bytes, held);
                 gpu_timer::hook(device, bytes, picked)
             }
         }

@@ -17,6 +17,8 @@ mod draw_start;
 mod frame_order;
 #[path = "../Spy/FrameTeam.rs"]
 mod frame_team;
+#[path = "../Auto/HoldFps.rs"]
+mod hold_fps;
 #[path = "../Spy/ImageInfo.rs"]
 mod image_info;
 #[path = "../Auto/GpuTimer.rs"]

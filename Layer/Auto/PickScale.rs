@@ -1,6 +1,7 @@
 // PickScale.rs - measures FPS between frames and
 // picks the drawing scale that chases the FPS goal.
 
+use crate::gpu_timer::take_gpu_fps;
 use crate::log::write_line;
 use crate::next_table::dispatch_key;
 use crate::read_settings::{stretching, target_fps};
@@ -98,7 +99,7 @@ fn start(meter: &mut Meter) {
 fn adjust(meter: &mut Meter, passed: Duration) {
     let fps = meter.frames as f32 / passed.as_secs_f32();
     let old = scale();
-    let new = next_scale(old, fps, meter.goal);
+    let new = next_scale(old, take_gpu_fps().unwrap_or(fps), meter.goal);
     SCALE.store(new.to_bits(), Ordering::Relaxed);
     if new != old && meter.logged.is_none_or(|last| last.elapsed() >= LOG_EVERY) {
         meter.logged = Some(Instant::now());

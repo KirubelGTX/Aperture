@@ -25,6 +25,7 @@ It currently works with GravityMark only.
 ## Settings
 - `APERTURE_MODE`: `stretch` (default) fills the window; `native` does not stretch.
 - `APERTURE_FPS`: FPS goal, default 62.
+- `APERTURE_WAIT`: `on` delays fast frames to hold the goal; default off.
 
 ## Benchmarks (1920x1080, 50,000 asteroids, borderless, one run each)
 
@@ -34,6 +35,8 @@ It currently works with GravityMark only.
 | Fixed 720p, stretched | 9,305 | 55.7 |
 | Fixed 720p, no stretch | 10,188 | 61.0 |
 | Auto, goal 62 | 10,413 and 10,392 | 62.3 and 62.2 |
+| Auto with GPU time | 10,361 | 62.0 |
+| Auto with GPU time, wait mode | 10,063 | 60.2 |
 
 ## Files
 - `README.md` - project overview and progress.
@@ -45,9 +48,10 @@ It currently works with GravityMark only.
 - `Layer\Loader\Instance.rs` - passes instance create and destroy, logs load.
 - `Layer\Loader\Device.rs` - passes device create and destroy, frees our objects.
 - `Layer\Loader\ProcAddr.rs` - answers function lookups.
-- `Layer\Auto\ReadSettings.rs` - reads the mode and FPS goal.
-- `Layer\Auto\PickScale.rs` - picks the drawing scale from FPS.
-- `Layer\Auto\GpuTimer.rs` - logs GPU busy time per frame (measure only).
+- `Layer\Auto\ReadSettings.rs` - reads the mode, FPS goal and wait setting.
+- `Layer\Auto\PickScale.rs` - picks the drawing scale from GPU time, or FPS if there is none.
+- `Layer\Auto\GpuTimer.rs` - measures and logs GPU busy time per frame.
+- `Layer\Auto\HoldFps.rs` - wait mode: holds fast frames to the FPS goal.
 - `Layer\Scale\ShrinkArea.rs` - shrinks a full-window viewport by the current scale.
 - `Layer\Scale\ApplyShrink.rs` - applies the shrink inside scene passes.
 - `Layer\Upscale\AllowCopy.rs` - adds copy permission to scene color images.
@@ -70,7 +74,8 @@ It currently works with GravityMark only.
 
 ## Observed problems
 - No minimum size yet: the scale can fall to 1% and the picture turns blocky.
-- Above the goal at 100% scale, nothing holds FPS down.
+- With wait mode off, FPS can run above the goal at 100% scale.
+- At very low scale the GPU can stay over 16.1 ms, so shrinking does not help there.
 - FPS still drifts when the scene changes quickly.
 - The stretched picture is a bit blurrier.
 - Scene detection and the stretch point are written for GravityMark only.
@@ -92,6 +97,7 @@ Run the benchmark with Aperture (normal PowerShell):
 $env:VK_ADD_LAYER_PATH="D:\Projects\Aperture\Layer\Manifest"
 $env:VK_INSTANCE_LAYERS="VK_LAYER_APERTURE"
 $env:APERTURE_MODE="stretch"; $env:APERTURE_FPS="62"
+$env:APERTURE_WAIT="on"   # or "off"
 Set-Location "C:\Program Files\GravityMark"
 .\run_windowed_vk.bat -asteroids 50000 -width 1920 -height 1080 -fulldesktop 1 -vsync 0
 ```
@@ -102,14 +108,15 @@ Set-Location "C:\Program Files\GravityMark"
 - Scene-only shrink, menus and text stay full size
 - Stretch back to the window
 - Auto size from an FPS goal, stretch and native modes
-- GPU busy time measurement
+- GPU busy time measurement, used to pick the size
+- Wait mode that holds FPS at the goal
 
 ## Left
-- Improve FPS locking (use GPU time, hold FPS at the goal)
+- Improve FPS locking in slow scenes
 - Test native mode
 - Add limits (for example, a lowest resolution and a lowest FPS)
 - Remove spy logging that is no longer needed
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- C# UI
+- C# UI, with a "wait on high FPS" toggle (normal mode or wait mode)
