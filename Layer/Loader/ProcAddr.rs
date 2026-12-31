@@ -7,10 +7,12 @@ use crate::draw_area;
 use crate::draw_count;
 use crate::draw_start;
 use crate::frame_order;
+use crate::gpu_timer;
 use crate::frame_team::create_framebuffer;
 use crate::image_info::create_image;
 use crate::instance::{create_instance, destroy_instance};
 use crate::next_table::{DEVICES, INSTANCES, dispatch_key};
+use crate::pick_scale;
 use crate::scene_color;
 use crate::scene_pass;
 use crate::stretch_scene;
@@ -86,7 +88,9 @@ pub unsafe extern "system" fn get_device_proc_addr(
                 let counted = draw_count::hook(device, bytes, watched);
                 let colored = scene_color::hook(device, bytes, counted);
                 let ordered = frame_order::hook(device, bytes, colored);
-                stretch_scene::hook(device, bytes, ordered)
+                let stretched = stretch_scene::hook(device, bytes, ordered);
+                let picked = pick_scale::hook(device, bytes, stretched);
+                gpu_timer::hook(device, bytes, picked)
             }
         }
     }

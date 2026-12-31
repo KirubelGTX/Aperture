@@ -19,6 +19,8 @@ mod frame_order;
 mod frame_team;
 #[path = "../Spy/ImageInfo.rs"]
 mod image_info;
+#[path = "../Auto/GpuTimer.rs"]
+mod gpu_timer;
 #[path = "../Loader/Instance.rs"]
 mod instance;
 #[path = "../Loader/LinkTypes.rs"]
@@ -27,8 +29,12 @@ mod link_types;
 mod log;
 #[path = "../Loader/NextTable.rs"]
 mod next_table;
+#[path = "../Auto/PickScale.rs"]
+mod pick_scale;
 #[path = "../Loader/ProcAddr.rs"]
 mod proc_addr;
+#[path = "../Auto/ReadSettings.rs"]
+mod read_settings;
 #[path = "../Spy/SceneColor.rs"]
 mod scene_color;
 #[path = "../Spy/ScenePass.rs"]

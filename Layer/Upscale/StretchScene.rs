@@ -3,6 +3,7 @@
 
 use crate::log::write_line;
 use crate::next_table::dispatch_key;
+use crate::read_settings::stretching;
 use crate::scene_color::scene_target;
 use crate::shrink_area::shrink;
 use crate::spare_image::{load_calls, spare_for};
@@ -208,13 +209,14 @@ unsafe fn stretch(buffer: vk::CommandBuffer, target: Target) {
     }
 }
 
-// small_size: gives the shrunk size of a window sized picture; calls window_size, shrink.
+// small_size: gives the size to stretch from, if needed; calls stretching, window_size, shrink.
 fn small_size(full: vk::Extent2D) -> Option<vk::Extent2D> {
-    if (full.width, full.height) != window_size() {
+    if !stretching() || (full.width, full.height) != window_size() {
         return None;
     }
     let area = shrink(vk::Viewport { width: full.width as f32, height: full.height as f32, ..Default::default() });
-    Some(vk::Extent2D { width: area.width as u32, height: area.height as u32 })
+    let small = vk::Extent2D { width: area.width as u32, height: area.height as u32 };
+    (small.width < full.width).then_some(small)
 }
 
 // barrier: waits for earlier work and changes the layout; calls cmd_pipeline_barrier.
