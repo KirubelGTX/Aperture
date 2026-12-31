@@ -81,10 +81,13 @@ It currently works with GravityMark only.
 - `UI\Start\App.xaml.cs` - starts the app.
 - `UI\Window\MainWindow.xaml` - main window layout.
 - `UI\Window\MainWindow.xaml.cs` - main window code.
+- `UI\Window\SettingsDialog.xaml` - per-game settings popup layout.
+- `UI\Window\SettingsDialog.xaml.cs` - fills the popup and reads the choices back.
 - `UI\Setup\RegisterLayer.cs` - registers the layer with Vulkan on app start.
 - `UI\Games\AddGame.cs` - picks a game `.exe` or `.bat`.
 - `UI\Games\PlayGame.cs` - starts a game with Aperture on.
 - `UI\Games\GameStore.cs` - saves and loads the game list.
+- `UI\Games\Game.cs` - one game and its settings.
 - `UI\Build\Debug.bat` - builds the window app.
 
 ## Observed problems
@@ -138,6 +141,7 @@ Set-Location "C:\Program Files\GravityMark"
 - App registers the layer with Vulkan on start
 - App window (runs as admin) that adds games and remembers them
 - Play button on each game that starts it with Aperture (tested with a GravityMark `.bat`)
+- Erase icon on each game that asks first, then removes it from the list
 
 ## Left
 - Improve FPS locking in slow scenes
@@ -146,7 +150,6 @@ Set-Location "C:\Program Files\GravityMark"
 - Test exclusive fullscreen
 - Support other games
 - Shadow quality setting (idea)
-- Next 1: erase icon to remove a game from the list
 - Next 2: per-game options (mode, FPS goal, wait, glide, height limit), editable any time
 - Next 3: after everything works, a beautiful, modern UI
 - Final: make the setup file

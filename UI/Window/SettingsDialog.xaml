@@ -1,0 +1,28 @@
+<!-- SettingsDialog.xaml - popup layout for one game's Aperture settings. -->
+<ContentDialog
+    x:Class="Aperture.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource DefaultContentDialogStyle}"
+    PrimaryButtonText="Save"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary">
+    <ScrollViewer>
+        <StackPanel Spacing="12" MinWidth="280">
+            <ComboBox x:Name="ModeBox" Header="Mode" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Stretch (fills the window)" />
+                <ComboBoxItem Content="Native (no stretch)" />
+            </ComboBox>
+            <NumberBox x:Name="FpsBox" Header="FPS goal" Minimum="1" />
+            <ToggleSwitch x:Name="WaitSwitch" Header="Wait (hold fast frames at the goal)" />
+            <ToggleSwitch x:Name="GlideSwitch" Header="Glide (native mode only)" />
+            <ComboBox x:Name="HeightBox" Header="Min height" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="No limit" Tag="0" />
+                <ComboBoxItem Content="360" Tag="360" />
+                <ComboBoxItem Content="540" Tag="540" />
+                <ComboBoxItem Content="720" Tag="720" />
+                <ComboBoxItem Content="900" Tag="900" />
+            </ComboBox>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>
